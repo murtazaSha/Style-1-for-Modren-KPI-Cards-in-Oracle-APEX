@@ -1,0 +1,319 @@
+---------------------------------------------Step 1: HTML and SQL for Dynamic Content--------------------Start-----------------------------------
+
+DECLARE
+  l_revenue     NUMBER;
+  l_total_orders_amount Number;
+  l_orders      NUMBER;
+  l_max_amount  NUMBER;
+  l_employee    NUMBER;
+  l_revenue_target Number:=500;
+  l_html        CLOB;
+BEGIN
+  select 50 ,sum(PRICE)    INTO l_revenue, l_total_orders_amount     FROM Orders o inner join order_details od on o.order_id=od.order_id WHERE order_date >= TRUNC(SYSDATE,'MM');
+  select count(*)              INTO l_orders      FROM Orders   WHERE order_date >= TRUNC(SYSDATE,'MM');
+  select sum(Price * QUANTITY) INTO l_max_amount  FROM order_details c group by order_id order by sum(Price * QUANTITY) desc fetch first 1 rows only;
+  select count(*)              INTO l_employee    FROM employees;
+
+  l_html := '<br>
+  <div class="kpi-row">';
+ l_html := l_html || '<a href="f?p=' || :APP_ID || ':1:' || :APP_SESSION ||':::::" class="kpi-card accent-purple">
+   <div class="kpi-card-top">
+        <div class="kpi-icon-circle">📅</div>
+        <div class="kpi-progress-ring" style="--pct:'||l_revenue||';">
+          <div class="kpi-progress-inner"><span class="kpi-percent">+'||l_revenue||'%</span></div>
+          <span class="kpi-ring-dot"></span>
+        </div>
+      </div>
+      <p class="kpi-label">Amount ready to assign</p>
+      <p class="kpi-number">'||l_total_orders_amount||' <span class="kpi-number-sub">- 42</span></p>
+      <p class="kpi-subtext">Total Order amonut in this Month '||l_total_orders_amount||'</p>
+      <div class="kpi-edge"></div>
+    </a>
+ 
+    <!-- Card 2 -->';
+    
+ l_html := l_html || '<a href="f?p=' || :APP_ID || ':1:' || :APP_SESSION ||':::::" class="kpi-card accent-teal">
+      <div class="kpi-card-top">
+        <div class="kpi-icon-circle">📝</div>
+        <div class="kpi-progress-ring" style="--pct:'||l_orders||';">
+          <div class="kpi-progress-inner"><span class="kpi-percent">-'||l_orders||'%</span></div>
+          <span class="kpi-ring-dot"></span>
+        </div>
+      </div>
+      <p class="kpi-label">Pending sign offs</p>
+      <p class="kpi-number">'||l_orders||' <span class="kpi-number-sub">- 0</span></p>
+      <p class="kpi-subtext">Total Number Of orders in this Month  '||l_orders ||'</p>
+      <div class="kpi-edge"></div>
+    </a>
+ 
+    <!-- Card 3 -->';
+    
+ l_html := l_html || '<a href="f?p=' || :APP_ID || ':1:' || :APP_SESSION ||':::::" class="kpi-card accent-red">
+      <div class="kpi-card-top">
+        <div class="kpi-icon-circle">📆</div>
+        <div class="kpi-progress-ring" style="--pct:20;">
+          <div class="kpi-progress-inner"><span class="kpi-percent">+20%</span></div>
+          <span class="kpi-ring-dot"></span>
+        </div>
+      </div>
+      <p class="kpi-label">Declined</p>
+      <p class="kpi-number">'||l_max_amount||'</p>
+      <p class="kpi-subtext">Max Order Declined this week </p>
+      <div class="kpi-edge"></div>
+    </a>
+ 
+    <!-- Card 4 -->';
+    
+ l_html := l_html || '<a href="f?p=' || :APP_ID || ':1:' || :APP_SESSION ||':::::" class="kpi-card accent-green">
+      <div class="kpi-card-top">
+        <div class="kpi-icon-circle">🗒️</div>
+        <div class="kpi-progress-ring" style="--pct:'||l_employee ||';">
+          <div class="kpi-progress-inner"><span class="kpi-percent">-'||l_employee ||'%</span></div>
+          <span class="kpi-ring-dot"></span>
+        </div>
+      </div>
+      <p class="kpi-label">Employees</p>
+      <p class="kpi-number">'||l_employee||' <span class="kpi-number-sub">- 0</span></p>
+      <p class="kpi-subtext">Current employees this week 2</p>
+      <div class="kpi-edge"></div>
+    </a>
+ 
+  </div>
+';
+
+  RETURN l_html;
+END;
+---------------------------------------------Step 1: HTML and SQL for Dynamic Content--------------------End-----------------------------------
+
+
+---------------------------------------------Step 2: CSS for Dynamic Content--------------------Start-----------------------------------
+
+.body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #eef0fb 0%, #e6e9f8 100%);
+    margin: 0;
+    padding: 40px;
+  }
+ 
+  .kpi-panel {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.35);
+    border-radius: 24px;
+    padding: 28px;
+  }
+ 
+  .kpi-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+ 
+  .kpi-panel-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2430;
+    margin: 0;
+  }
+ 
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+ 
+  /* ===== CARD ===== */
+  .kpi-card {
+    position: relative;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 28px rgba(80, 70, 180, 0.14);
+    overflow: hidden;
+    min-height: 150px;
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+ 
+  .kpi-card:hover {
+    transform: translateY(-6px) scale(1.015);
+    box-shadow: 0 20px 36px rgba(80, 70, 180, 0.22);
+  }
+ 
+  .kpi-card:hover .kpi-icon-circle {
+    transform: scale(1.08);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+  }
+ 
+  .kpi-card:hover .kpi-edge {
+    width: 30px;
+    box-shadow: -6px 0 14px rgba(0,0,0,0.12);
+  }
+ 
+  .kpi-card:active {
+    transform: translateY(-2px) scale(1.005);
+  }
+ 
+  .kpi-card:focus-visible {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: 3px;
+  }
+ 
+  /* Colored accent edge - the "ribbon" on the right */
+  .kpi-edge {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    right: -14px;
+    width: 26px;
+    border-radius: 40px;
+    background: linear-gradient(180deg, var(--accent-light), var(--accent-dark));
+    box-shadow: -4px 0 10px rgba(0,0,0,0.08);
+  }
+ 
+  .kpi-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+ 
+  .kpi-icon-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+    border: 1px solid #f0f0f5;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+ 
+  /* ===== PROGRESS RING ===== */
+  .kpi-progress-ring {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    /* Ring color now comes from --ring-color (set dynamically by JS based on value),
+       falling back to the card's accent color if not set */
+    background: conic-gradient(var(--ring-color, var(--accent-dark)) calc(var(--pct) * 1%), #edeef5 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+  }
+ 
+  .kpi-progress-inner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+  .kpi-percent {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ring-color, #22223a);
+  }
+ 
+  .kpi-ring-dot {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ring-color, var(--accent-dark));
+    border: 2px solid #ffffff;
+  }
+ 
+  /* ===== TEXT ===== */
+  .kpi-label {
+    font-size: 13px;
+    color: #8b8fa3;
+    margin: 0 0 6px 0;
+  }
+ 
+  .kpi-number {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1f2430;
+    margin: 0 0 6px 0;
+    line-height: 1.1;
+  }
+ 
+  .kpi-number-sub {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2430;
+  }
+ 
+  .kpi-subtext {
+    font-size: 11.5px;
+    color: #a4a7b8;
+    margin: 0;
+  }
+ 
+  /* ===== ACCENT COLOR VARIANTS (used for icon/edge) ===== */
+  .accent-purple { --accent-light: #b39dfb; --accent-dark: #6c4bf4; }
+  .accent-teal   { --accent-light: #8fd8e0; --accent-dark: #2fb4c2; }
+  .accent-red    { --accent-light: #f6b9c4; --accent-dark: #ef5a72; }
+  .accent-green  { --accent-light: #9ce9c0; --accent-dark: #2ecf82; }
+ 
+  /* ===== TREND COLOR VARIANTS (used for the ring/dot/percent text, set via JS) ===== */
+  :root {
+    --trend-up-color: #2ecf82;    /* green  */
+    --trend-down-color: #ef5a72;  /* red    */
+    --trend-flat-color: #9aa0b4;  /* gray   */
+  }
+
+
+
+---------------------------------------------Step 2: CSS for Dynamic Content--------------------End-----------------------------------
+
+---------------------------------------------Step 3: Javascript for Dynamic Content--------------------Start-----------------------------------
+
+
+  // Automatically colors each progress ring based on the sign of its % value.
+  // Reads the text inside .kpi-percent (e.g. "+42%", "-5%", "0%") and sets
+  // the --ring-color CSS variable on the ring accordingly.
+  function colorizeKpiRings(scope) {
+    var root = scope || document;
+    var rings = root.querySelectorAll('.kpi-progress-ring');
+ 
+    rings.forEach(function (ring) {
+      var percentEl = ring.querySelector('.kpi-percent');
+      if (!percentEl) return;
+ 
+      var raw = percentEl.textContent.trim();          // e.g. "+42%", "-5%"
+      var numeric = parseFloat(raw.replace('%', ''));   // e.g. 42, -5
+ 
+      var color;
+      if (isNaN(numeric) || numeric === 0) {
+        color = getComputedStyle(document.documentElement).getPropertyValue('--trend-flat-color').trim();
+      } else if (numeric > 0) {
+        color = getComputedStyle(document.documentElement).getPropertyValue('--trend-up-color').trim();
+      } else {
+        color = getComputedStyle(document.documentElement).getPropertyValue('--trend-down-color').trim();
+      }
+ 
+      ring.style.setProperty('--ring-color', color);
+    });
+  }
+ 
+  // Run once the page loads
+  document.addEventListener('DOMContentLoaded', function () {
+    colorizeKpiRings();
+  });
+
+---------------------------------------------Step 3: Javascript for Dynamic Content--------------------End-----------------------------------
